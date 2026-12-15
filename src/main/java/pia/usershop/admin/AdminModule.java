@@ -28,7 +28,7 @@ public final class AdminModule implements ShopModule {
 
     private static final int PAGE_SIZE = 10;
     private static final List<String> ACTIONS = List.of("permit", "money", "plot", "remove", "list", "ban",
-            "unban", "log", "reload", "expire");
+            "unban", "log", "reload", "expire", "rent");
 
     private final UserShopPlugin plugin;
 
@@ -78,6 +78,7 @@ public final class AdminModule implements ShopModule {
                         Text.ok(sender, "설정을 다시 읽었습니다.");
                     }
                     case "expire" -> expire(sender);
+                    case "rent" -> rent(sender, rest);
                     default -> help(sender);
                 }
             } catch (ShopException ex) {
@@ -116,6 +117,7 @@ public final class AdminModule implements ShopModule {
         Text.info(sender, "/ushop admin ban <플레이어> [사유] / unban <플레이어> — 거래 정지");
         Text.info(sender, "/ushop admin log <플레이어> [쪽] — 거래 기록");
         Text.info(sender, "/ushop admin reload / expire — 설정 다시 읽기 / 임대 만료 즉시 처리");
+        Text.info(sender, "/ushop admin rent <노점 번호> <분> — (테스트) 임대 남은 시간 맞추기");
     }
 
     // ================================================================ permit
@@ -388,6 +390,34 @@ public final class AdminModule implements ShopModule {
             }
         }
         Text.ok(sender, "만료된 광장 상가 " + expired.size() + "칸을 정리했습니다.");
+    }
+
+    private void rent(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            Text.error(sender, "/ushop admin rent <노점 번호> <분>");
+            return;
+        }
+        long id;
+        long minutes;
+        try {
+            id = Long.parseLong(args[0]);
+            minutes = Long.parseLong(args[1]);
+        } catch (NumberFormatException ex) {
+            Text.error(sender, "숫자로 입력해 주세요.");
+            return;
+        }
+        if (minutes < 0 || minutes > 60L * 24 * 365) {
+            Text.error(sender, "0 ~ 525600 분 사이로 입력해 주세요.");
+            return;
+        }
+        try {
+            Stall stall = plugin.service().setRentRemaining(id, minutes * 60_000L);
+            plugin.stalls().refresh(stall);
+            Text.ok(sender, "노점 #" + id + " 의 임대 남은 시간을 " + minutes + "분으로 맞췄습니다. "
+                    + "1분마다 만료와 알림을 확인합니다.");
+        } catch (ShopException ex) {
+            Text.error(sender, ex.getMessage());
+        }
     }
 
     // ================================================================ 도우미

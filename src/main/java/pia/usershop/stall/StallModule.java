@@ -41,7 +41,9 @@ public final class StallModule implements ShopModule {
     public void enable() {
         reloadIndex();
         tags.removeOrphans();
+        // 켜기 전에 이미 로드된 청크(스폰, 강제 로드)는 ChunkLoadEvent 가 오지 않으므로 여기서 블록도 맞춘다
         for (Stall stall : index.all()) {
+            placeBlock(stall);
             tags.update(stall);
         }
         plugin.getServer().getPluginManager().registerEvents(new StallListener(plugin, this), plugin);

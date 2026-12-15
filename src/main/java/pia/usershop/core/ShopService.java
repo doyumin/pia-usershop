@@ -297,6 +297,20 @@ public final class ShopService {
         return extended;
     }
 
+    /** 관리자·테스트용: 임대 중인 칸의 남은 기간을 정확히 맞춘다. 만료 알림은 처음부터 다시 보낸다. */
+    public Stall setRentRemaining(long stallId, long remainingMillis) {
+        Stall plot = store.stall(stallId).orElseThrow(() -> new ShopException(Reason.NOT_FOUND));
+        if (plot.kind() != StallKind.PLAZA) {
+            throw new ShopException(Reason.WRONG_KIND);
+        }
+        if (plot.vacant()) {
+            throw new ShopException(Reason.PLOT_VACANT);
+        }
+        Stall updated = plot.withOwner(plot.owner(), plot.name(), now() + Math.max(0, remainingMillis));
+        store.updateStall(updated);
+        return updated;
+    }
+
     /** 기간이 끝난 광장 칸을 비운다. 진열 물건은 세입자 수령함으로. 비운 칸(비우기 전 상태)을 돌려준다. */
     public List<Stall> expirePlots() {
         long now = now();

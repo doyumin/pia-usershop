@@ -336,6 +336,19 @@ class ShopServiceTest {
         assertTrue(service.search(SearchQuery.all()).isEmpty());
     }
 
+    @Test
+    void adminCanShortenRentForTesting() {
+        Stall plot = service.createPlot("world", 10, 64, 10);
+        assertEquals(Reason.PLOT_VACANT,
+                assertThrows(ShopException.class, () -> service.setRentRemaining(plot.id(), 0)).reason());
+        wallet.set(SELLER, 100_000);
+        service.rentPlot(SELLER, plot.id(), "가게");
+        service.setRentRemaining(plot.id(), 30 * 60 * 1000);
+        assertEquals(2, service.dueNotices().getFirst().stage());
+        service.setRentRemaining(plot.id(), 0);
+        assertEquals(1, service.expirePlots().size());
+    }
+
     // ---------------------------------------------------------------- 수령함
 
     @Test
