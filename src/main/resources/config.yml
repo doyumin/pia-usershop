@@ -1,0 +1,47 @@
+# 마인팜 유저상점 설정. /ushop admin reload 로 다시 읽는다.
+
+# 서버 공통 아이템 형식 (요리 플러그인과 같음). 바꾸면 재시작해야 한다.
+item-format:
+  namespace: pia
+
+stall:
+  # 노점 블록. 리소스팩 모델이 나오면 바꾼다.
+  block: FLETCHING_TABLE
+  # 노점 개설권 아이템의 바닐라 재료
+  permit-material: PAPER
+  # 섬 하나(연결 전에는 한 사람)에 둘 수 있는 섬 노점 수. 섬 플러그인이 바꿀 수 있다
+  island-limit: 2
+  # 노점 하나의 진열 칸 수 (1~45)
+  listing-slots: 9
+  # 진열 칸 하나의 최대 재고
+  max-stock: 1728
+  # 노점을 여는 데 필요한 누적 접속 시간(분). pia.usershop.bypass 권한이 있으면 무시
+  min-playtime-minutes: 60
+
+price:
+  min: 1
+  max: 1000000000
+  # 판매 수수료 (천분율). 50 = 5%. 떼어 낸 돈은 사라진다
+  fee-permille: 50
+
+plaza:
+  # 임대·연장 한 번의 가격과 기간
+  rent: 10000
+  rent-days: 7
+  # 남은 임대 기간의 최대 합계
+  max-rent-days: 14
+
+search:
+  # 시세(평균 거래가) 계산 기간
+  average-days: 7
+
+log:
+  # 거래 기록 보관 기간
+  retention-days: 90
+
+# 유저상점에 올릴 수 없는 아이템 ID
+banned-items:
+  - minecraft:bedrock
+  - minecraft:barrier
+  - minecraft:command_block
+  - minecraft:debug_stick
