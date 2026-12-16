@@ -1,0 +1,13 @@
+name: PiaUserShop
+version: '${version}'
+main: pia.usershop.UserShopPlugin
+api-version: '26.2'
+description: 마인팜 유저상점 플러그인 (섬 노점, 광장 상가, 검색)
+
+permissions:
+  pia.usershop.admin:
+    description: /ushop admin 관리자 명령어
+    default: op
+  pia.usershop.bypass:
+    description: 노점 개설 접속 시간 조건 무시
+    default: op
